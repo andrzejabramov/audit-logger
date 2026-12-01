@@ -1,0 +1,24 @@
+version: "3.8"
+
+services:
+  audit-logger:
+    build: .
+    container_name: audit-logger
+    ports:
+      - "${AUDIT_LOGGER_PORT:-8002}:8002"
+    volumes:
+      # Persist logs across container restarts
+      - ./logs:/app/logs
+    environment:
+      - AUDIT_LOGGER_PORT=${AUDIT_LOGGER_PORT:-8002}
+      - AUDIT_LOG_FILE_PATH=${AUDIT_LOG_FILE_PATH:-./logs/audit.jsonl}
+      - AUDIT_MAX_BYTES=${AUDIT_MAX_BYTES:-10485760}
+      - AUDIT_BACKUP_COUNT=${AUDIT_BACKUP_COUNT:-5}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
